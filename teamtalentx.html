@@ -1,0 +1,277 @@
+
+<html>
+<head>
+    <title>TalenTX - Discover Talent</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+            text-align: center;
+        }
+
+        header {
+            padding: 25px;
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .quote {
+            font-size: 16px;
+            font-weight: 300;
+            opacity: 0.8;
+            margin-top: 8px;
+        }
+
+        .container {
+            padding: 30px;
+        }
+
+        button {
+            padding: 12px 28px;
+            margin: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            border: none;
+            border-radius: 30px;
+            transition: 0.3s ease;
+            font-weight: 500;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+        }
+
+        .trainer-btn {
+            background: #ff9800;
+            color: white;
+        }
+
+        .star-btn {
+            background: #00c853;
+            color: white;
+        }
+
+        .back-btn {
+            background: #e53935;
+            color: white;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            padding: 20px;
+            margin: 20px auto;
+            width: 85%;
+            max-width: 600px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+
+        input, select {
+            padding: 10px;
+            width: 90%;
+            margin: 8px;
+            border-radius: 8px;
+            border: none;
+        }
+
+        video, audio {
+            width: 100%;
+            margin-top: 15px;
+            border-radius: 10px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .approve {
+            background: #00e676;
+            color: black;
+        }
+
+        .reject {
+            background: #ff1744;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Soft Background Music -->
+<audio autoplay loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<header>
+    🌟 TalenTX
+    <div class="quote">
+        "Where Passion Meets Opportunity."
+    </div>
+</header>
+
+<!-- HOME -->
+<div class="container" id="home">
+    <h2>Select Your Role</h2>
+    <button class="star-btn" onclick="showStar()">Rising Star</button>
+    <button class="trainer-btn" onclick="showTrainer()">Trainer</button>
+</div>
+
+<!-- STAR SECTION -->
+<div class="container hidden" id="starSection">
+
+    <button class="back-btn" onclick="goHome()">⬅ Back</button>
+
+    <div class="card">
+        <h3>Create Your Profile</h3>
+
+        <input type="text" id="name" placeholder="Full Name"><br>
+        <input type="email" id="email" placeholder="Email"><br>
+
+        <select id="talent">
+            <option value="">Select Talent</option>
+            <option>Cricket</option>
+            <option>Singing</option>
+            <option>Dance</option>
+            <option>Football</option>
+        </select><br>
+
+        <input type="file" id="mediaUpload" accept="video/*,audio/*"><br>
+        <button class="star-btn" onclick="uploadMedia()">Upload Talent</button>
+    </div>
+
+    <div id="starPosts"></div>
+</div>
+
+<!-- TRAINER SECTION -->
+<div class="container hidden" id="trainerSection">
+
+    <button class="back-btn" onclick="goHome()">⬅ Back</button>
+
+    <h2>Trainer Dashboard</h2>
+    <div id="trainerView"></div>
+</div>
+
+<script>
+
+    // Dummy Profiles
+    let uploads = [
+        {
+            name: "Arjun Kumar",
+            email: "arjun@email.com",
+            talent: "photography",
+            url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            type: "video/mp4",
+            status: "Pending"
+        },
+        {
+            name: "Sneha Reddy",
+            email: "sneha@email.com",
+            talent: "musician",
+            url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+            type: "audio/mp3",
+            status: "Pending"
+        }
+    ];
+
+    function showStar() {
+        document.getElementById("home").classList.add("hidden");
+        document.getElementById("starSection").classList.remove("hidden");
+    }
+
+    function showTrainer() {
+        document.getElementById("home").classList.add("hidden");
+        document.getElementById("trainerSection").classList.remove("hidden");
+        displayTrainerView();
+    }
+
+    function goHome() {
+        document.getElementById("starSection").classList.add("hidden");
+        document.getElementById("trainerSection").classList.add("hidden");
+        document.getElementById("home").classList.remove("hidden");
+    }
+
+    function uploadMedia() {
+        let name = document.getElementById("name").value;
+        let email = document.getElementById("email").value;
+        let talent = document.getElementById("talent").value;
+        let fileInput = document.getElementById("mediaUpload");
+
+        if (!name || !email || !talent || fileInput.files.length === 0) {
+            alert("Please complete all fields.");
+            return;
+        }
+
+        let file = fileInput.files[0];
+        let url = URL.createObjectURL(file);
+
+        uploads.push({
+            name,
+            email,
+            talent,
+            url,
+            type: file.type,
+            status: "Pending"
+        });
+
+        alert("Talent Uploaded Successfully!");
+        displayStarPosts();
+    }
+
+    function displayStarPosts() {
+        let container = document.getElementById("starPosts");
+        container.innerHTML = "<h3>Your Uploads</h3>";
+
+        uploads.forEach(u => {
+            container.innerHTML += `
+                <div class="card">
+                    <h4>${u.name} - ${u.talent}</h4>
+                    ${u.type.includes("video")
+                        ? `<video controls src="${u.url}"></video>`
+                        : `<audio controls src="${u.url}"></audio>`}
+                    <p>Status: ${u.status}</p>
+                </div>
+            `;
+        });
+    }
+
+    function displayTrainerView() {
+        let container = document.getElementById("trainerView");
+        container.innerHTML = "";
+
+        uploads.forEach((u, index) => {
+            container.innerHTML += `
+                <div class="card">
+                    <h4>${u.name} - ${u.talent}</h4>
+                    ${u.type.includes("video")
+                        ? `<video controls src="${u.url}"></video>`
+                        : `<audio controls src="${u.url}"></audio>`}
+                    <p>Email: ${u.email}</p>
+                    <p>Status: ${u.status}</p>
+                    <button class="approve" onclick="updateStatus(${index}, 'Approved')">Approve</button>
+                    <button class="reject" onclick="updateStatus(${index}, 'Rejected')">Reject</button>
+                </div>
+            `;
+        });
+    }
+
+    function updateStatus(index, status) {
+        uploads[index].status = status;
+        displayTrainerView();
+        displayStarPosts();
+    }
+
+</script>
+
+</body>
+</html>
